@@ -11,7 +11,7 @@
 | Favoritas | Room, tabla `favorites`. Componente, paquete, serial del usuario y posición. |
 | Colecciones | Room, tablas `collections` y `collection_apps`. ID y posición de la colección, componente, serial y posición del miembro. Una clave externa elimina las filas hijas al eliminar la colección. |
 | Historial | Room, tablas `recent_apps` y `recent_searches`. Componente, serial y hora de apertura o búsqueda. Las consultas se ordenan por la marca de tiempo más reciente. |
-| Apariencia (rama interactiva) | `SharedPreferences` del paquete, archivo `appearance`. Se guardan el modo, dos colores ARGB y el porcentaje de opacidad al confirmar el borrador. |
+| Apariencia | `SharedPreferences` del paquete, archivo `appearance`. Se guardan el modo, dos colores ARGB y el porcentaje de opacidad al confirmar el borrador. |
 | Insignias | Mapa en memoria por paquete y `UserHandle`. Android entrega las notificaciones activas al listener de cada variante autorizada. |
 
 La base `launcher.db` usa el esquema Room 3 con migraciones desde las versiones 1 y 2. Una cola de mutaciones del proceso conserva el orden de las escrituras al recrear la actividad. Las operaciones que cambian varias filas relacionadas usan transacciones. [Base de datos](../app/src/main/java/com/renato/launcher/data/database/LauncherDatabase.kt) · [Cola](../app/src/main/java/com/renato/launcher/data/LauncherMutationQueue.kt)
@@ -31,11 +31,11 @@ La base `launcher.db` usa el esquema Room 3 con migraciones desde las versiones 
 
 Para diagnosticar una insignia ausente, verifica en este orden el acceso del paquete activo, la conexión del servicio, la aceptación del aviso, la clave de paquete y perfil y el valor entregado a la UI. Con un valor positivo, comprueba la superficie real, el recorte y la posición en el fotograma. La [prueba física](UX.md#comprobar-las-insignias) distingue el valor de entrada del resultado visible.
 
-## Gesto y colores de la rama
+## Gesto y colores
 
 [SearchSwipe](../app/src/main/java/com/renato/launcher/home/SearchSwipe.kt) decide entre atajo rápido y arrastre, y respeta los gestos que ya tomó un hijo al mantener pulsado. MainActivity dibuja Búsqueda sobre Inicio. Durante el arrastre usa la fracción de altura recorrida para trasladar el panel, atenuar Inicio y reducir el radio de las esquinas al acercarse al borde. Al soltar, elige el destino y anima el tramo restante. [SearchScreen](../app/src/main/java/com/renato/launcher/search/SearchScreen.kt) pide foco y teclado cuando Búsqueda queda activa.
 
-[ColorSettingsScreen](../app/src/main/java/com/renato/launcher/appearance/ColorSettingsScreen.kt) mantiene el borrador y sincroniza la barra de tono con la entrada HEX. La ventana de Inicio muestra el fondo real detrás de la vista previa. [LauncherColors](../app/src/main/java/com/renato/launcher/appearance/LauncherColors.kt) resuelve la superficie y el contraste a partir del color, la opacidad y el color principal del fondo. El tema compartido se aplica al panel durante el gesto y una vez abierto, y también a las hojas y los editores de colecciones. El color de las insignias y los bitmaps de las apps tienen sus propios dibujos.
+[ColorSettingsScreen](../app/src/main/java/com/renato/launcher/appearance/ColorSettingsScreen.kt) mantiene el borrador y sincroniza la barra de tono con la entrada HEX. La ventana de Inicio muestra el fondo real. El menú de Inicio y la pantalla de ajustes reutilizan el tinte y el efecto de ventana de Búsqueda. En Colores, una sola superficie dibuja el fondo del encabezado, el contenido y las acciones con los valores del borrador. [LauncherColors](../app/src/main/java/com/renato/launcher/appearance/LauncherColors.kt) resuelve la superficie y el contraste a partir del color, la opacidad y el color principal del fondo. El tema compartido se aplica al panel durante el gesto y una vez abierto, y también a las hojas y los editores de colecciones. El color de las insignias y los bitmaps de las apps tienen sus propios dibujos.
 
 ## Construcción
 

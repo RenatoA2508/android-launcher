@@ -66,9 +66,11 @@ fun panelColor(systemAlpha: Float): Color {
 }
 
 @Composable
-private fun wallpaperColor(): Color {
+internal fun searchPanelColor(): Color = panelColor(.82f)
+
+@Composable
+private fun wallpaperColor(fallback: Color): Color {
     val manager = WallpaperManager.getInstance(LocalContext.current)
-    val fallback = MaterialTheme.colorScheme.surface
     fun current() = manager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         ?.primaryColor?.toArgb()?.let { Color(it) } ?: fallback
     var color by remember(manager, fallback) { mutableStateOf(current()) }
@@ -83,13 +85,17 @@ private fun wallpaperColor(): Color {
 }
 
 @Composable
-fun PanelTheme(scrim: Color = Color.Transparent, content: @Composable () -> Unit) {
+fun PanelTheme(
+    scrim: Color = Color.Transparent,
+    wallpaperFallback: Color = MaterialTheme.colorScheme.surface,
+    content: @Composable () -> Unit
+) {
     val settings = LocalLauncherColors.current
     if (!settings.custom) {
         content()
         return
     }
-    val base = panelColor(1f).compositeOver(scrim.compositeOver(wallpaperColor()))
+    val base = panelColor(1f).compositeOver(scrim.compositeOver(wallpaperColor(wallpaperFallback)))
     val foreground = ink(base)
     val accent = readableAccent(Color(settings.accent), base)
     val container = lerp(base, foreground, .09f)

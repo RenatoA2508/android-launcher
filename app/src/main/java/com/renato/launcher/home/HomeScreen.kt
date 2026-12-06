@@ -2,6 +2,8 @@ package com.renato.launcher.home
 
 import com.renato.launcher.appearance.PanelTheme
 import com.renato.launcher.appearance.panelColor
+import com.renato.launcher.appearance.searchPanelColor
+import com.renato.launcher.search.SearchWindowEffect
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton
 import android.text.format.DateFormat
@@ -55,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -163,31 +166,36 @@ fun HomeScreen(
 
     var homeMenu by remember { mutableStateOf(false) }
     if (homeMenu) {
-        AlertDialog(
-            onDismissRequest = { homeMenu = false },
-            title = { Text("Inicio") },
-            text = {
-                Column {
-                    DropdownMenuItem(text = { Text("Editar favoritas") }, onClick = {
-                        homeMenu = false
-                        onEditFavorites()
-                    })
-                    DropdownMenuItem(text = { Text("Apariencia → Colores") }, onClick = {
-                        homeMenu = false
-                        onAppearance()
-                    })
+        SearchWindowEffect()
+        PanelTheme(scrim = MaterialTheme.colorScheme.scrim.copy(alpha = .32f), wallpaperFallback = Color.Black) {
+            AlertDialog(
+                onDismissRequest = { homeMenu = false },
+                containerColor = searchPanelColor(),
+                title = { Text("Inicio") },
+                text = {
+                    Column {
+                        DropdownMenuItem(text = { Text("Editar favoritas") }, onClick = {
+                            homeMenu = false
+                            onEditFavorites()
+                        })
+                        DropdownMenuItem(text = { Text("Apariencia → Colores") }, onClick = {
+                            homeMenu = false
+                            onAppearance()
+                        })
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { homeMenu = false }) { Text("Cerrar") }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { homeMenu = false }) { Text("Cerrar") }
-            }
-        )
+            )
+        }
     }
 
     Surface(
         modifier =
             modifier
                 .fillMaxSize()
+                .drawWithContent { if (!homeMenu) drawContent() }
                 .semantics {
                     testTagsAsResourceId =
                         true

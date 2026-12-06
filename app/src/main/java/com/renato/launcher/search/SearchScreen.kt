@@ -2,7 +2,7 @@ package com.renato.launcher.search
 
 import com.renato.launcher.appearance.LocalLauncherColors
 import com.renato.launcher.appearance.StatusBarOn
-import com.renato.launcher.appearance.panelColor
+import com.renato.launcher.appearance.searchPanelColor
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -393,7 +393,7 @@ fun SearchScreen(
                     SEARCH_ROOT_TAG
                 ),
         color =
-            panelColor(.82f)
+            searchPanelColor()
     ) {
 
         Column(
@@ -1136,7 +1136,7 @@ private fun SearchAppItem(
 }
 
 @Composable
-private fun SearchWindowEffect() {
+internal fun SearchWindowEffect() {
 
     val context =
         LocalContext.current

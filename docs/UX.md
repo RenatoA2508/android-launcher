@@ -24,6 +24,8 @@ Para probarlo en el teléfono, empieza lejos del área de navegación del sistem
 3. En **Acento** o **Paneles**, mueve la barra de tono. La etiqueta junto al indicador y el campo HEX se actualizan a la vez. También puedes introducir seis dígitos con `#` opcional. **Más fondo** deja ver más el papel tapiz y **Más opaco** lo cubre.
 4. Revisa la barra de búsqueda y la colección de muestra en la vista previa, incluidos sus iconos originales. **Guardar** aplica los valores. **Cancelar** y Atrás descartan el borrador. **Restablecer colores del sistema** cambia el borrador al modo del sistema y se confirma con **Guardar**.
 
+El menú de Inicio y la pantalla Colores usan el tinte de Búsqueda sobre el fondo real y solicitan el mismo desenfoque cuando Android lo admite. En Colores, una sola superficie cubre el encabezado, los controles desplazables y las acciones. En **Personalizar**, mueve la opacidad en cualquiera de las dos pestañas y sigue un detalle del fondo desde el título hasta **Guardar**. Al 0 % se quita el tinte y al 100 % el panel cubre el fondo. Las etiquetas y los controles conservan su propia opacidad. Si Android no comunica los colores del fondo, Ajustes calcula el contraste del panel personalizado suponiendo un fondo oscuro.
+
 Para verificar una modificación de color, compara una paleta clara y otra oscura, observa los controles y el número de la insignia y repite un arrastre parcial. El panel ya debe mostrar el color elegido mientras el dedo sigue apoyado. Tras Guardar, cierra y vuelve a abrir Launcher Dev. La [skill de pruebas visuales](../.agents/skills/launcher-visual/SKILL.md) describe los comandos de captura y la restauración del modo del dispositivo.
 
 ## Comprobar las insignias

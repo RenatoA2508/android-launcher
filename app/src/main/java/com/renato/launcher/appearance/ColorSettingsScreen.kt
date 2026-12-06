@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.renato.launcher.core.model.InstalledApp
+import com.renato.launcher.search.SearchWindowEffect
 import com.renato.launcher.ui.icons.rememberLauncherAppIcon
 import com.renato.launcher.ui.theme.LauncherTheme
 import java.util.Locale
@@ -54,86 +55,86 @@ fun ColorSettingsScreen(
     val valid = !custom || (parseHex(accent) != null && parseHex(panel) != null)
     BackHandler(onBack = onCancel)
 
-    // The transparent space around the preview is the Activity's live wallpaper window.
+    SearchWindowEffect()
     LauncherTheme(colors = draft) {
-        val scheme = MaterialTheme.colorScheme
-        val action = if (custom) Color(draft.accent) else scheme.primary
-        StatusBarOn(scheme.surface)
-        Column(Modifier.fillMaxSize().imePadding()) {
-            Surface {
-                Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
-                    Text("Apariencia", style = MaterialTheme.typography.labelLarge)
-                    Text("Colores", style = MaterialTheme.typography.headlineMedium)
-                }
-            }
-            ColorPreview(apps)
-            Surface(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) {
-                    listOf(false to "Seguir los colores del sistema", true to "Personalizar").forEach { (mode, label) ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
-                            .selectable(custom == mode, role = Role.RadioButton, onClick = { custom = mode }),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = custom == mode, onClick = null)
-                            Spacer(Modifier.width(12.dp))
-                            Text(label)
-                        }
+        // Match Home's light foreground when Android cannot report the wallpaper palette.
+        PanelTheme(wallpaperFallback = Color.Black) {
+            val scheme = MaterialTheme.colorScheme
+            val action = if (custom) Color(draft.accent) else scheme.primary
+            StatusBarOn(scheme.surface)
+            Surface(color = searchPanelColor(), contentColor = scheme.onSurface) {
+                Column(Modifier.fillMaxSize().imePadding()) {
+                    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                        Text("Apariencia", style = MaterialTheme.typography.labelLarge)
+                        Text("Colores", style = MaterialTheme.typography.headlineMedium)
                     }
-                    if (custom) {
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(editAccent, { editAccent = true }, label = { Text("Acento") })
-                            FilterChip(!editAccent, { editAccent = false }, label = { Text("Paneles") })
-                        }
-                        val value = if (editAccent) accent else panel
-                        val change: (String) -> Unit = { input ->
-                            if (editAccent) {
-                                accent = input
-                                parseHex(input)?.let { accentColor = it }
-                            } else {
-                                panel = input
-                                parseHex(input)?.let { panelColor = it }
+                    ColorPreview(apps)
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 8.dp)) {
+                        listOf(false to "Seguir los colores del sistema", true to "Personalizar").forEach { (mode, label) ->
+                            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                                .selectable(custom == mode, role = Role.RadioButton, onClick = { custom = mode }),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = custom == mode, onClick = null)
+                                Spacer(Modifier.width(12.dp))
+                                Text(label)
                             }
                         }
-                        key(editAccent) {
-                            HueSlider(
-                                argb = if (editAccent) accentColor else panelColor,
-                                label = if (editAccent) "Color del acento" else "Color de los paneles",
-                                onColorChange = { change(hex(it)) }
-                            )
+                        if (custom) {
+                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(editAccent, { editAccent = true }, label = { Text("Acento") })
+                                FilterChip(!editAccent, { editAccent = false }, label = { Text("Paneles") })
+                            }
+                            val value = if (editAccent) accent else panel
+                            val change: (String) -> Unit = { input ->
+                                if (editAccent) {
+                                    accent = input
+                                    parseHex(input)?.let { accentColor = it }
+                                } else {
+                                    panel = input
+                                    parseHex(input)?.let { panelColor = it }
+                                }
+                            }
+                            key(editAccent) {
+                                HueSlider(
+                                    argb = if (editAccent) accentColor else panelColor,
+                                    label = if (editAccent) "Color del acento" else "Color de los paneles",
+                                    onColorChange = { change(hex(it)) }
+                                )
+                            }
+                            OutlinedTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
+                                label = { Text(if (editAccent) "HEX del acento" else "HEX de los paneles") },
+                                placeholder = { Text("#RRGGBB") }, isError = parseHex(value) == null,
+                                supportingText = if (parseHex(value) == null) {
+                                    { Text("Introduce seis dígitos HEX, por ejemplo #4268DA.") }
+                                } else null)
+                            Spacer(Modifier.height(16.dp))
+                            Text("Opacidad de los paneles · $opacity %", style = MaterialTheme.typography.titleSmall)
+                            Slider(opacity.toFloat(), { opacity = it.roundToInt() }, valueRange = 0f..100f,
+                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Opacidad de los paneles" })
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("Más fondo", style = MaterialTheme.typography.labelMedium)
+                                Text("Más opaco", style = MaterialTheme.typography.labelMedium)
+                            }
                         }
-                        OutlinedTextField(value, change, Modifier.fillMaxWidth(), singleLine = true,
-                            label = { Text(if (editAccent) "HEX del acento" else "HEX de los paneles") },
-                            placeholder = { Text("#RRGGBB") }, isError = parseHex(value) == null,
-                            supportingText = if (parseHex(value) == null) {
-                                { Text("Introduce seis dígitos HEX, por ejemplo #4268DA.") }
-                            } else null)
-                        Spacer(Modifier.height(16.dp))
-                        Text("Opacidad de los paneles · $opacity %", style = MaterialTheme.typography.titleSmall)
-                        Slider(opacity.toFloat(), { opacity = it.roundToInt() }, valueRange = 0f..100f,
-                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Opacidad de los paneles" })
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Más fondo", style = MaterialTheme.typography.labelMedium)
-                            Text("Más opaco", style = MaterialTheme.typography.labelMedium)
-                        }
+                        TextButton(onClick = {
+                            val defaults = LauncherColors()
+                            custom = false
+                            accent = hex(defaults.accent)
+                            panel = hex(defaults.panel)
+                            accentColor = defaults.accent
+                            panelColor = defaults.panel
+                            opacity = defaults.opacity
+                        }) { Text("Restablecer colores del sistema") }
                     }
-                    TextButton(onClick = {
-                        val defaults = LauncherColors()
-                        custom = false
-                        accent = hex(defaults.accent)
-                        panel = hex(defaults.panel)
-                        accentColor = defaults.accent
-                        panelColor = defaults.panel
-                        opacity = defaults.opacity
-                    }) { Text("Restablecer colores del sistema") }
-                }
-            }
-            Surface {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
-                    TextButton(onClick = onCancel) { Text("Cancelar") }
-                    Button(onClick = { onSave(draft) }, enabled = valid,
-                        colors = ButtonDefaults.buttonColors(containerColor = action, contentColor = ink(action))) {
-                        Text("Guardar")
+                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+                        TextButton(onClick = onCancel) { Text("Cancelar") }
+                        Button(onClick = { onSave(draft) }, enabled = valid,
+                            colors = ButtonDefaults.buttonColors(containerColor = action, contentColor = ink(action))) {
+                            Text("Guardar")
+                        }
                     }
                 }
             }
@@ -200,20 +201,19 @@ private fun HueSlider(argb: Int, label: String, onColorChange: (Int) -> Unit) {
 @Composable
 private fun ColorPreview(apps: List<InstalledApp>) {
     val shape = RoundedCornerShape(16.dp)
-    PanelTheme {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(shape = shape, color = panelColor(.82f), contentColor = MaterialTheme.colorScheme.onSurface) {
-                Row(Modifier.fillMaxWidth().padding(8.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                    .padding(horizontal = 14.dp, vertical = 6.dp)) { Text("Buscar aplicaciones") }
-            }
-            Surface(shape = shape, color = panelColor(1f), contentColor = MaterialTheme.colorScheme.onSurface) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("Colección de muestra", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                    apps.forEach { Image(rememberLauncherAppIcon(it), it.label, Modifier.size(24.dp)) }
-                }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(8.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            .padding(horizontal = 14.dp, vertical = 6.dp)) { Text("Buscar aplicaciones") }
+        // Custom collections already have the tint drawn by the settings background.
+        val collectionColor = if (LocalLauncherColors.current.custom) Color.Transparent else panelColor(1f)
+        Surface(shape = shape, color = collectionColor, contentColor = MaterialTheme.colorScheme.onSurface,
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("Colección de muestra", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                apps.forEach { Image(rememberLauncherAppIcon(it), it.label, Modifier.size(24.dp)) }
             }
         }
     }
